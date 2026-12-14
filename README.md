@@ -1,35 +1,44 @@
 # TennisRus React
 
-React + Vite conversion of the supplied TennisRus Angular application.
+React + Vite version of the supplied TennisRus Angular application, extended with a player directory, player profile pages, and upcoming events.
 
-## Included functionality
+## Pages
+- `/` — Home
+- `/players` — Search/filter public player directory
+- `/players/:id` — Public player profile
+- `/events` — Upcoming published tennis events
+- `/gallery` — Existing Supabase photo gallery
+- `/contact` — Existing Resend-powered contact form
+- `/admin/login` and `/admin/dashboard` — Administrator photo, player-profile, and event management
 
-- Public photo gallery reads published rows from the existing Supabase `photos` table.
-- Gallery lightbox with previous/next and keyboard controls.
-- Administrator sign-in through Supabase Auth, with the same `app_metadata.role === 'admin'` authorization check.
-- Administrator dashboard to upload, publish/unpublish, and delete photos.
-- Uses the existing Supabase Storage bucket `tennisrus-photos` and existing `photos` table.
-- Contact form posts to the existing Vercel `/api/contact` Resend serverless function.
+## Existing Supabase resources reused
+- Existing project URL and publishable/anon key via `.env.local`
+- Existing `photos` table
+- Existing `tennisrus-photos` Storage bucket
+- Existing Supabase Auth administrator login and `app_metadata.role === 'admin'`
 
-## Run locally
+## Add player and event tables
+The additive SQL migration is at `supabase/migrations/202612130001_create_players_and_events.sql`.
 
-1. Install Node.js (Node 24 is suitable).
-2. Run `npm install`.
-3. Copy `.env.example` to `.env.local`.
-4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the existing project's URL and publishable/anon key from Supabase Dashboard → Project Settings → API.
-5. Set `RESEND_API_KEY` and `CONTACT_EMAIL` for the Vercel serverless contact endpoint. Keep the Resend key server-side; never use a `VITE_` prefix for it.
-6. Run `npm run dev`.
+1. Open your existing Supabase project → SQL Editor.
+2. Review the migration, then run it.
+3. This creates `public.players` and `public.events`, enables RLS, and adds public-read/admin-write policies for events. It does not drop or modify the existing photos table or Storage bucket.
+4. After applying the migration, use the Administrator Dashboard to add player profiles and tennis events. Set profiles to Published and events to Published with a future start time when they are ready for visitors.
 
-## Supabase resources reused
+### Player fields
+`display_name`, `city`, `state`, `zip_code`, `ntrp_rating`, `playing_style`, `preferred_format` (`Singles`, `Doubles`, or `Both`), `bio`, `photo_url`, `is_public`, optional `user_id`.
 
-- Project URL: read from environment; do not create a new Supabase project.
-- Database table: `photos`.
-- Storage bucket: `tennisrus-photos`.
-- Expected columns used by the Angular source: `id`, `title`, `description`, `image_url`, `storage_path`, `uploaded_by`, `is_published`, `created_at`.
-- Admin role: `user.app_metadata.role` must equal `admin`.
+### Event fields
+`title`, `description`, `event_type`, `starts_at`, optional `ends_at`, `venue_name`, `address`, `city`, `state`, `zip_code`, `skill_level`, `max_players`, `registration_url`, `status` (`draft`, `published`, `cancelled`), optional `organizer_id`.
 
-No schema migrations or database writes are run automatically by this frontend. Existing Supabase RLS policies must continue to allow public reads of published photos and admin-only changes/uploads/deletions.
+Player directory pages are public read-only in this first phase. Only administrators whose Supabase Auth `app_metadata.role` is `admin` can create, update, or delete player profiles and events. Public visitors can read only published profiles and events. Player registration and self-service editing are intentionally not supported.
 
-## Deployment
+## Local setup
+1. `npm install`
+2. Copy `.env.example` to `.env.local`.
+3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the existing Supabase project.
+4. Set `RESEND_API_KEY` and `CONTACT_EMAIL` in Vercel for the serverless contact endpoint. Never expose the Resend key with a `VITE_` prefix.
+5. `npm run dev`
 
-Deploy the React project as its own Vercel project first, with the environment variables above. Keep the current Angular deployment/domain unchanged until the React build has been tested. Vercel should serve the `api/contact.js` serverless function and use `vercel.json` SPA routing for client-side routes.
+## Deploy
+Vercel build command: `npm run build`; output directory: `dist`. Keep the current Angular deployment/domain unchanged until this React version is verified.
