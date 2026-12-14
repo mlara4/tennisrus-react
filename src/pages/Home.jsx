@@ -11,7 +11,7 @@ export default function Home() {
       </div>
       <div className="home-hero-art">
         <img
-          src="/public/wacky.jpg"
+          src="wacky.jpg"
           alt="Tennis players on a tennis court"
           className="hero-image"
         />
