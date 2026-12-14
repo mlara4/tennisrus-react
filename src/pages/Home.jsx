@@ -9,7 +9,13 @@ export default function Home() {
         <p>Connect with local tennis players, discover upcoming events, and share your love of tennis with the TennisRus community.</p>
         <div className="hero-actions"><Link className="primary-link" to="/players">Find Tennis Players</Link><Link className="secondary-link" to="/events">Explore Events</Link></div>
       </div>
-      <div className="home-hero-art" role="img" aria-label="Tennis court illustration"><div className="court-lines"><div className="court-net" /></div><span className="hero-ball">●</span></div>
+      <div className="home-hero-art">
+        <img
+          src="/images/tennis-court.jpg"
+          alt="Tennis players on a tennis court"
+          className="hero-image"
+        />
+      </div>
     </section>
     <section className="community-feature-grid">
       <Link to="/players" className="feature-card"><span className="feature-icon">♟</span><h2>Find Tennis Players</h2><p>Search the community by location, skill level, and playing style.</p><span className="feature-cta">Browse players →</span></Link>
