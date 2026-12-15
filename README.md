@@ -42,3 +42,21 @@ Player directory pages are public read-only in this first phase. Only administra
 
 ## Deploy
 Vercel build command: `npm run build`; output directory: `dist`. Keep the current Angular deployment/domain unchanged until this React version is verified.
+
+## Video gallery setup
+
+The video gallery supports MP4 uploads (maximum 100 MB) and YouTube URLs.
+
+1. In Supabase Dashboard, open **SQL Editor**.
+2. Run the SQL in `supabase/migrations/202612140001_create_videos.sql`.
+   This creates the `videos` table, row-level security policies, and the public
+   `tennisrus-videos` Storage bucket. Only users with
+   `app_metadata.role = 'admin'` can add, change, or delete videos.
+3. Deploy the updated React project. The public Gallery has All, Photos, and
+   Videos filters. The Admin Dashboard has a Videos tab.
+
+The existing `photos` table and `tennisrus-photos` bucket are unchanged.
+
+MP4 upload size is limited to 100 MB in both the client and Storage bucket.
+YouTube links accepted include `youtube.com/watch?v=...`, `youtu.be/...`,
+`youtube.com/shorts/...`, and `youtube.com/embed/...`.

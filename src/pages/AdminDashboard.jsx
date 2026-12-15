@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { logoutAdmin } from '../services/authService';
 import { deletePhoto, getAdminPhotos, updatePhotoPublication, uploadPhoto } from '../services/photoService';
 import AdminCommunityManager from './AdminCommunityManager.jsx';
+import AdminVideoManager from './AdminVideoManager.jsx';
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -127,11 +128,13 @@ export default function AdminDashboard() {
     <main className="dashboard-content">
       <nav className="admin-tabs" aria-label="Administrator sections">
         <button className={activeTab === 'photos' ? 'active' : ''} onClick={() => setActiveTab('photos')}>Photos</button>
+        <button className={activeTab === 'videos' ? 'active' : ''} onClick={() => setActiveTab('videos')}>Videos</button>
         <button className={activeTab === 'players' ? 'active' : ''} onClick={() => setActiveTab('players')}>Player Profiles</button>
         <button className={activeTab === 'events' ? 'active' : ''} onClick={() => setActiveTab('events')}>Tennis Events</button>
       </nav>
       {activeTab === 'players' && <AdminCommunityManager kind="players" />}
       {activeTab === 'events' && <AdminCommunityManager kind="events" />}
+      {activeTab === 'videos' && <AdminVideoManager />}
       {activeTab === 'photos' && <>
       <section className="upload-card">
         <h2>Upload Tennis Photos</h2><p>Add new photos to the TennisRus gallery.</p>
